@@ -1,0 +1,18 @@
+import { analyze, SAMPLES, reportText } from "./lib/clause.ts";
+let pass=0,fail=0; const ok=(n:string,c:boolean)=>{c?pass++:fail++; console.log(c?"PASS":"FAIL",n)};
+const bad=analyze(SAMPLES[0].text)!; const saas=analyze(SAMPLES[1].text)!; const fair=analyze(SAMPLES[2].text)!;
+console.log("scores",bad.score,saas.score,fair.score,"clauses",bad.clauses.length,saas.clauses.length,fair.clauses.length);
+ok("freelance high risk >=60",bad.score>=60); ok("fair much lower than bad",fair.score<bad.score-25);
+ok("saas flags auto-renewal",saas.clauses.some(c=>c.category==="Auto-renewal"));
+ok("bad flags IP",bad.clauses.some(c=>c.category==="Intellectual Property"));
+ok("bad flags non-compete",bad.clauses.some(c=>c.category==="Non-compete"));
+ok("money extracted",bad.money.some(m=>m.includes("2,500")));
+ok("percent extracted",bad.percents.includes("5%"));
+ok("durations extracted",bad.durations.length>0);
+ok("missing protections in bad",bad.missing.length>=2);
+ok("fair has refund present",fair.present.includes("Refund policy"));
+ok("short text null",analyze("hello world")===null);
+ok("report text",reportText("T",bad).includes("Risk score"));
+ok("questions generated",bad.questions.length>=3);
+ok("readability range",bad.readability>=0&&bad.readability<=100);
+console.log(`${pass} passed, ${fail} failed`); if(fail)process.exit(1);
